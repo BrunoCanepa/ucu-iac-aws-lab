@@ -13,3 +13,7 @@ output "bucket_name" {
 output "network" {
   value = google_compute_network.this.name
 }
+
+output "environment" {
+  value = var.environment
+}

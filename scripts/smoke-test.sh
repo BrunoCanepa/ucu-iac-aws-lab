@@ -6,7 +6,7 @@ URL="${1:?url}"
 EXPECTED="${2:?texto esperado}"
 
 for i in $(seq 1 30); do
-  if curl -fsS --max-time 5 "${URL}" | grep -q "${EXPECTED}"; then
+  if curl -fsS --max-time 5 "${URL}" | grep -F -- "${EXPECTED}" >/dev/null; then
     echo "OK: ${URL} responde y contiene '${EXPECTED}'"
     exit 0
   fi

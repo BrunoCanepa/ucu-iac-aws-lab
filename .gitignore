@@ -11,3 +11,7 @@ crash.log
 .env
 
 # .terraform.lock.hcl SÍ se versiona
+
+# Credenciales locales y evidencias privadas
+.aws/
+evidence/
