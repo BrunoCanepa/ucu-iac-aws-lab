@@ -24,6 +24,7 @@ resource "aws_instance" "web" {
   # nginx necesita salida a Internet antes de ejecutar user_data.
   depends_on = [aws_route_table_association.public, aws_vpc_security_group_egress_rule.all]
 
+  # CostCenter y las demás etiquetas comunes se reconcilian desde default_tags.
   tags = { Name = "${local.name}-vm" }
 
   lifecycle {
