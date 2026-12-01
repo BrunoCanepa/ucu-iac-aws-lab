@@ -13,3 +13,11 @@ output "bucket_name" {
 output "vpc_id" {
   value = aws_vpc.this.id
 }
+
+output "environment" {
+  value = var.environment
+}
+
+output "evidence_content" {
+  value = aws_s3_object.evidencia.content
+}

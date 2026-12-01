@@ -21,6 +21,9 @@ resource "aws_instance" "web" {
     http_tokens = "required" # IMDSv2
   }
 
+  # nginx necesita salida a Internet antes de ejecutar user_data.
+  depends_on = [aws_route_table_association.public, aws_vpc_security_group_egress_rule.all]
+
   tags = { Name = "${local.name}-vm" }
 
   lifecycle {

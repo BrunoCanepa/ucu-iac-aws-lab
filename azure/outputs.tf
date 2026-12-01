@@ -13,3 +13,7 @@ output "bucket_name" {
 output "resource_group" {
   value = azurerm_resource_group.this.name
 }
+
+output "environment" {
+  value = var.environment
+}
