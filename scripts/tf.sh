@@ -30,7 +30,7 @@ case "${ACTION}" in
     ;;
   apply)
     "${TF}" plan -lock-timeout=60s -input=false -out=tfplan
-    "${TF}" apply -input=false tfplan
+    "${TF}" apply -lock-timeout=60s -input=false tfplan
     "${ROOT}/scripts/smoke-test.sh" "$("${TF}" output -raw web_url)" "Entorno: $("${TF}" output -raw environment)"
     if [[ "$DIR" == aws ]]; then
       "${ROOT}/scripts/check-s3-object.sh" "$("${TF}" output -raw bucket_name)" "$("${TF}" output -raw evidence_content)"
