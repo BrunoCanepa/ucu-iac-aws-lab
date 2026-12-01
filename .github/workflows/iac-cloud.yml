@@ -3,8 +3,18 @@ name: iac-cloud
 on:
   pull_request:
     branches: [main]          # PR  -> plan
+    paths:
+      - "aws/**"
+      - "shared/**"
+      - "scripts/**"
+      - ".github/workflows/iac-cloud.yml"
   push:
     branches: [main]          # main -> apply + smoke test
+    paths:
+      - "aws/**"
+      - "shared/**"
+      - "scripts/**"
+      - ".github/workflows/iac-cloud.yml"
   workflow_dispatch:          # manual -> plan | apply | destroy
     inputs:
       action:
