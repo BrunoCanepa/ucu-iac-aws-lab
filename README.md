@@ -76,20 +76,6 @@ curl http://3.239.242.160
 aws s3 cp s3://ucu-lab-dev-9d47e3/evidencia.txt -
 ```
 
-## Respuestas de cierre
-
-1. CostCenter actualizó 10 recursos en sitio, conservando sus IDs. Cambiar mensaje
-   reemplazó EC2 por user_data_replace_on_change=true: cambió el ID y la IP pública.
-2. El bucket de estado debe existir antes de init. Crearlo aparte evita una
-   dependencia circular y conserva el registro mientras se destruye el laboratorio.
-3. El runner tiene otra IP de salida. Al autorizar solo la IP local, la aplicación
-   respondió localmente pero el smoke remoto falló; las pruebas dependen de la red.
-4. Las claves estáticas permiten acceso hasta revocarse y pueden filtrarse. OIDC
-   permite credenciales temporales sin almacenar access keys en GitHub; requiere
-   permisos y condiciones de confianza adecuados.
-5. EC2 equivale a Azure Linux VM y Google Compute Engine; VPC a Azure VNet y
-   Google VPC; S3 a Storage Account con container y Google Cloud Storage.
-
 ## Limpieza después de las capturas
 
 1. Ejecutar Actions → iac-cloud → Run workflow → action=destroy sobre main.
@@ -103,28 +89,5 @@ aws s3 cp s3://ucu-lab-dev-9d47e3/evidencia.txt -
    Borrar el secreto de GitHub no revoca la clave en AWS.
 5. Agregar las capturas de consola y la evidencia de limpieza al PDF final.
 
-## Anexo D Registro de investigación
 
-| # | Tema y documentación oficial | Hallazgo |
-|---|---|---|
-| 1 | [Bootstrap S3](https://developer.hashicorp.com/terraform/language/backend/s3) | El backend requiere un bucket ya existente antes de init. |
-| 2 | [Versionado del estado](https://developer.hashicorp.com/terraform/language/backend/s3) | Conserva versiones anteriores para recuperar errores o eliminaciones. |
-| 3 | [S3](https://developer.hashicorp.com/terraform/language/backend/s3), [Azure](https://developer.hashicorp.com/terraform/language/backend/azurerm), [GCS](https://developer.hashicorp.com/terraform/language/backend/gcs) | S3 usa lockfile con use_lockfile; Azure usa bloqueo de blob; GCS soporta bloqueo nativo. |
-| 4 | [cloud-init](https://docs.cloud-init.io/en/latest/explanation/introduction.html) | Inicializa la VM con datos del proveedor; AWS user_data y Azure custom_data suministran arranque; GCP ejecuta startup scripts mediante su agente invitado. |
-| 5 | [Lifecycle](https://developer.hashicorp.com/terraform/language/meta-arguments/lifecycle), [AWS provider](https://registry.terraform.io/providers/hashicorp/aws/latest/docs), [Google labels](https://cloud.google.com/resource-manager/docs/creating-managing-labels) | ignore_changes evita cambios por AMI nueva; default_tags/default_labels aplican metadatos en recursos compatibles; Google restringe caracteres de labels. |
-| 6 | [GitHub concurrency](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency) | Serializa ejecuciones del grupo; el bloqueo del backend también protege contra applies locales simultáneos. |
-| 7 | [Variables Azure DevOps](https://learn.microsoft.com/en-us/azure/devops/pipelines/process/variables?view=azure-devops&tabs=yaml) | Los secretos deben mapearse explícitamente en env para los scripts. |
-| 8 | [aws_instance](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/instance) | Cambiar user_data reemplaza EC2 cuando user_data_replace_on_change es true; subnet_id también requiere reemplazo. |
-| 9 | [prevent_destroy](https://developer.hashicorp.com/terraform/language/meta-arguments/lifecycle) | Rechaza planes que destruyen el recurso mientras la regla sigue en configuración; no protege si se elimina toda la configuración. |
-| 10 | [Direcciones EC2](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/using-instance-addressing.html) | La IPv4 pública automática no es persistente; una IP reservada independiente permite mantener una dirección al cambiar de VM. |
 
-## Entregables
-
-- [Informe de dos páginas](deliverables/informe-lab-6.pdf): resultados reales y respuestas;
-  pendiente agregar capturas de consola y completar limpieza.
-- [Anexo D de una página](deliverables/anexo-d.pdf): diez temas con documentación oficial.
-- `evidence/`: logs originales de plan/apply, resultados CLI y HTML descargado;
-  permanece local e ignorado por Git. No contiene state ni planes binarios.
-
-Los directorios azure/ y gcp/ conservan las alternativas del repositorio base;
-este laboratorio desplegó únicamente AWS.
